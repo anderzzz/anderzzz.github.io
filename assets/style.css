@@ -1,0 +1,1049 @@
+/* ==========================================================================
+   Good Bits and Atoms — print-style stylesheet
+   A new book page from 1925: EB Garamond on warm paper, forest green as
+   the single second ink, debossed hairlines, a few period ornaments.
+
+   Order: tokens → fonts → base → layout → components → print.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   Two inks only (ink and green). Nothing else may introduce a colour.
+   -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --paper:        #F3EEE3;
+  --ink:          #2B2723;   /* 12.8:1 on paper — body text, headings       */
+  --green:        #2D4A37;   /*  8.5:1 — links, marks, tailpiece, frames    */
+  --ink-soft:     #5E574E;   /*  6.2:1 — subtitles, captions, nav           */
+  --ink-meta:     #6B6258;   /*  5.2:1 — dates, small-caps metadata         */
+  --rule:         #A89C88;   /*  hairlines and leaders only, never text     */
+  --rule-faint:   #D8CFBF;   /*  quiet separators between list rows         */
+  --deboss-light: rgba(255, 255, 255, 0.65);
+
+  /* Paper texture (body, and any panel that must look like the page) */
+  --paper-texture:
+    repeating-linear-gradient(0deg, rgba(110,90,60,.022) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(110,90,60,.022) 0 1px, transparent 1px 90px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='a'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0.11 0'/></filter><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23a)'/><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
+
+  /* The root font size IS the body size, so rem and the line unit agree. */
+  --line: 1.55rem;           /* one body line: the unit of vertical rhythm  */
+
+  --measure: 30rem;          /* running text, ≈ 66 characters              */
+  --measure-wide: 33rem;     /* masthead and frames                         */
+
+  --serif: "EB Garamond", Garamond, Georgia, serif;
+  --mono:  "Courier Prime", "Courier New", Courier, monospace;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. Fonts (self-hosted, SIL OFL; see fonts/*-OFL.txt)
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("fonts/EBGaramond-Roman.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("fonts/EBGaramond-Italic.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Courier Prime";
+  src: url("fonts/CourierPrime-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  /* 19px with a 16px browser default; percentage keeps reader settings. */
+  font-size: 118.75%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 39.99em) {
+  html { font-size: 112.5%; }  /* 18px */
+}
+
+body {
+  margin: 0;
+  padding: calc(var(--line) * 2) 1.25rem calc(var(--line) * 4);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-synthesis: none;            /* never faux bold or faux italic */
+  text-rendering: optimizeLegibility;
+
+  /* Paper: laid lines plus fibre grain, felt rather than seen. */
+  background-color: var(--paper);
+  background-image: var(--paper-texture);
+}
+
+@media (min-width: 40em) {
+  body { padding-inline: 2rem; }
+}
+
+p, ul, ol, dl, blockquote, figure, pre, table { margin: 0; }
+
+p { text-wrap: pretty; }
+
+h1, h2, h3, h4 {
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+}
+
+strong, b { font-weight: 500; }   /* 500 is the heaviest weight on the site */
+
+::selection {
+  background: var(--green);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* Links: green ink, a fine underline that thickens on hover. */
+a {
+  color: var(--green);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: auto;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+/* Small caps label, used for metadata, nav, buttons. Real smcp only. */
+.smallcaps,
+.site-nav,
+.site-foot,
+.post-date,
+.post-tags,
+.back-link,
+.kicker,
+.entry-date,
+.term-list {
+  font-variant-caps: small-caps;
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.sep {
+  display: inline-block;
+  margin-inline: 0.6em;
+  color: var(--rule);
+  letter-spacing: 0;
+}
+
+
+/* --------------------------------------------------------------------------
+   4. Layout: one centred axis
+   -------------------------------------------------------------------------- */
+
+.masthead,
+.site-foot,
+.frame {
+  max-width: var(--measure-wide);
+  margin-inline: auto;
+}
+
+main > *,
+.post > *,
+.page > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+main {
+  margin-top: calc(var(--line) * 2);
+}
+
+
+/* --------------------------------------------------------------------------
+   5. Rules and ornaments — each sign has one job
+   -------------------------------------------------------------------------- */
+
+/* Debossed hairline: separates. A dark edge with a light edge beneath. */
+.rule,
+hr.hairline {
+  border: 0;
+  height: 0;
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--deboss-light);
+  margin: var(--line) 0;
+}
+.rule--faint { border-top-color: var(--rule-faint); }
+
+/* Swelled rule: divides major parts. Every <hr> unless stated otherwise.
+   A lens shape, drawn as a mask so it is filled with the green token. */
+hr:not(.hairline) {
+  display: block;
+  width: 180px;
+  max-width: 60%;
+  height: 6px;
+  margin: var(--line) auto;
+  border: 0;
+  padding: 0;
+  background: var(--green);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none'><path d='M0 3 Q90 -3 180 3 Q90 9 0 3Z'/></svg>") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 6' preserveAspectRatio='none'><path d='M0 3 Q90 -3 180 3 Q90 9 0 3Z'/></svg>") center / 100% 100% no-repeat;
+}
+
+/* Oxford rule (thick–thin): begins. Masthead only. */
+.oxford {
+  height: calc(3px + 1.5px + 1px);
+  border-top: 1.5px solid var(--green);
+  border-bottom: 1px solid var(--green);
+}
+.oxford--below {
+  border-top-width: 1px;
+  border-bottom-width: 1.5px;
+}
+
+/* Double frame: sets one statement apart. At most one per page. */
+.frame {
+  border: 1px solid var(--green);
+  padding: 3px;
+}
+.frame-inner {
+  border: 1.5px solid var(--green);
+  padding: var(--line) 1.5rem;
+}
+@media (max-width: 39.99em) {
+  .frame-inner { padding-inline: 1rem; }
+}
+
+/* Tailpiece ❧: ends. Once, closing every post body. */
+/* (.post-body prefix outranks the book-setting indent and justification) */
+.post-body .tailpiece {
+  margin-top: var(--line);
+  text-align: center;
+  text-indent: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--green);
+}
+
+
+/* --------------------------------------------------------------------------
+   6. Masthead, navigation, footer
+   -------------------------------------------------------------------------- */
+
+.masthead { text-align: center; }
+
+.site-name {
+  margin: calc(var(--line) * 0.5) 0;
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  font-variant-numeric: lining-nums;
+}
+.site-name a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav {
+  margin-top: calc(var(--line) * 0.5);
+  padding-bottom: calc(var(--line) * 0.5);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--deboss-light);
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+.site-nav a {
+  color: var(--ink-soft);
+  text-decoration-color: transparent;
+}
+.site-nav a:hover { text-decoration-color: currentColor; }
+.site-nav a[aria-current="page"] { color: var(--green); }
+
+.site-foot {
+  margin-top: calc(var(--line) * 3);
+  padding-top: var(--line);
+  border-top: 1px solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--deboss-light);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-meta);
+}
+.site-foot a { color: var(--ink-meta); }
+
+
+/* --------------------------------------------------------------------------
+   7. Home: framed intro, swelled rule, contents list
+   -------------------------------------------------------------------------- */
+
+.intro {
+  text-align: center;
+  font-style: italic;
+  hyphens: auto;
+}
+
+.entries {
+  list-style: none;
+  padding: 0;
+}
+
+.entry {
+  padding-block: calc(var(--line) * 0.5);
+}
+.entry + .entry {
+  border-top: 1px solid var(--rule-faint);
+  box-shadow: inset 0 1px 0 var(--deboss-light);
+}
+
+/* Title ……… date, leaders sitting on the baseline of the title's last line */
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;            /* a long title takes the line; leader + date follow */
+  align-items: last baseline;
+  column-gap: 0.4em;
+}
+.entry-title {
+  flex: 0 1 auto;
+  font-size: 1.1rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.entry-title a {
+  color: var(--ink);
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+}
+.entry-title a:hover {
+  text-decoration-color: var(--green);
+}
+/* Leader and date travel together, so a date never wraps away from its dots */
+.entry-ref {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.4em;
+}
+.leader {
+  flex: 1 1 1.5em;
+  align-self: baseline;
+  min-width: 1.5em;
+  border-bottom: 1.5px dotted var(--rule);
+}
+.entry-date {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--ink-meta);
+}
+.entry-summary {
+  margin-top: 0.15em;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Section label on the home page: Contents */
+.section-label {
+  margin-bottom: calc(var(--line) * 0.5);
+  font-size: 0.95rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.14em;
+  color: var(--ink-meta);
+}
+
+
+/* --------------------------------------------------------------------------
+   7b. Plates in the contents
+   A plate takes its place by date, like any entry, with its print tipped in
+   above the row: the miniature sits in its platemark (the dent a copper plate
+   leaves in the paper: a debossed hairline), the legend set beneath it.
+   -------------------------------------------------------------------------- */
+
+.plate-entry { padding-block: var(--line) calc(var(--line) * 0.75); }
+
+.tipped {
+  width: min(14rem, 72%);
+  margin: 0 auto calc(var(--line) * 0.75);
+}
+
+.platemark {
+  display: block;
+  padding: 0.9rem 1rem 0.8rem;
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--deboss-light), inset 0 1px 0 var(--deboss-light);
+}
+
+.vignette { display: block; width: 100%; height: auto; overflow: visible; }
+.vignette .v-axis { fill: none; stroke: var(--rule); stroke-width: 0.8; }
+.vignette .v-dots circle { fill: none; stroke: var(--ink); stroke-width: 0.55; opacity: 0.75; }
+.vignette .v-fit { fill: none; stroke: var(--green); stroke-width: 1.3; }
+.vignette .v-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12px;
+  fill: var(--green);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.plate-legend {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink-meta);
+}
+
+.plate-number {
+  margin-right: 0.15em;
+  font-size: 0.85rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+
+/* --------------------------------------------------------------------------
+   8. List pages (archive, tags, categories)
+   -------------------------------------------------------------------------- */
+
+.list-head {
+  text-align: center;
+  margin-bottom: var(--line);
+}
+.kicker {
+  font-size: 0.85rem;
+  color: var(--ink-meta);
+}
+.list-title {
+  font-size: 2.1rem;
+}
+
+.term-list {
+  list-style: none;
+  padding: 0;
+  text-align: center;
+  line-height: 2;
+}
+.term-list li { display: inline; }
+.term-list li + li::before {
+  content: "·";
+  margin-inline: 0.6em;
+  color: var(--rule);
+}
+.term-list .count { color: var(--ink-meta); }
+
+
+/* --------------------------------------------------------------------------
+   9. Post and page heads
+   -------------------------------------------------------------------------- */
+
+.post-head {
+  text-align: center;
+  margin-bottom: calc(var(--line) * 2);
+}
+.post-date {
+  font-size: 0.85rem;
+  color: var(--ink-meta);
+  margin-bottom: calc(var(--line) * 0.5);
+}
+.post-title {
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+/* The short centred hairline beneath the title */
+.post-head::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  margin: var(--line) auto 0;
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 1px 0 var(--deboss-light);
+}
+
+.post-foot {
+  margin-top: var(--line);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-meta);
+}
+.post-foot a { color: var(--ink-meta); }
+.post-foot a:hover { color: var(--green); }
+
+/* Tags: uniform all-small-caps (so "YouTube" sits level), underline on hover;
+   each separator stays with the tag before it, never opening a line. */
+.post-tags { font-variant-caps: all-small-caps; letter-spacing: 0.1em; }
+.post-tags a { text-decoration-color: transparent; }
+.post-tags a:hover { text-decoration-color: currentColor; }
+.post-tags .tag { white-space: nowrap; }
+.post-tags .sep { margin-right: 0.3em; }
+.back-link { margin-top: calc(var(--line) * 0.5); }
+
+
+/* --------------------------------------------------------------------------
+   10. Prose: running text
+   Book setting in posts (indents, no gaps); spaced setting on short pages.
+   -------------------------------------------------------------------------- */
+
+.prose {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+@media (min-width: 40em) {
+  .prose p,
+  .prose li,
+  .prose blockquote {
+    text-align: justify;
+  }
+}
+
+/* Book setting: first-line indent, except after headings, rules, ornaments
+   (p + p only matches a paragraph that follows another paragraph). */
+.post-body p + p { text-indent: 1.2em; }
+
+/* Spaced setting for short pages */
+.prose--spaced p + p,
+.prose--spaced p + ul,
+.prose--spaced p + ol,
+.prose--spaced ul + p,
+.prose--spaced ol + p { margin-top: 0.8em; }
+
+/* Headings inside running text */
+.prose h2 {
+  margin: calc(var(--line) * 2) 0 var(--line);
+  font-size: 1.35rem;
+}
+.prose h3 {
+  margin: var(--line) 0 calc(var(--line) * 0.5);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.prose > h2:first-child,
+.prose > h3:first-child { margin-top: 0; }
+
+/* Section mark § opens a section — post bodies only */
+.post-body h2::before {
+  content: "§\2009";
+  content: "§\2009" / "";
+  color: var(--green);
+}
+
+/* Blank-line blocks inside book setting */
+.prose blockquote,
+.prose ul,
+.prose ol,
+.prose figure,
+.prose pre,
+.prose table {
+  margin-block: var(--line);
+}
+
+/* Blockquote: indented on both sides, a touch smaller, no bar */
+.prose blockquote {
+  margin-inline: 1.5em;
+  font-size: 0.95em;
+}
+.prose blockquote p + p { text-indent: 1.2em; }
+.prose--spaced blockquote p + p { text-indent: 0; }
+.prose--spaced blockquote + blockquote { margin-top: calc(var(--line) * 0.5); }
+
+/* Lists: en-dash markers hanging outside the text edge */
+.prose ul,
+.prose ol {
+  padding-left: 0;
+  list-style-position: outside;
+}
+.prose ul { list-style-type: "–\2002"; }
+.prose ol { list-style-type: decimal; }
+.prose li::marker {
+  color: var(--ink-meta);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+}
+.prose ol > li { margin-left: 1.4em; }
+.prose li > p + p { text-indent: 0; margin-top: 0.4em; }
+
+/* Images: centred, column width at most, no rounding, no shadow */
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.prose p:has(> img:only-child) {
+  text-indent: 0;
+  margin-block: var(--line);
+}
+.prose figcaption {
+  margin-top: 0.5em;
+  text-align: center;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* Tables: booktabs */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: oldstyle-nums tabular-nums;
+}
+.prose th {
+  font-weight: 400;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  text-align: left;
+  border-bottom: 1px solid var(--rule-faint);
+}
+.prose th, .prose td { padding: 0.25em 0.6em; }
+
+/* Code: Courier Prime, no tinted background */
+code, kbd, samp, pre {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  hyphens: none;
+}
+.prose pre {
+  padding-block: calc(var(--line) * 0.5);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+  text-align: left;
+  line-height: 1.45;
+}
+.prose pre code { font-size: 1em; }
+
+
+/* --------------------------------------------------------------------------
+   11. Buttons
+   Two kinds, each with one job.
+   · Thumb index — choose one of several (work materials, languages,
+     map levels). Small-caps words between hairlines; selection in green
+     with a bar beneath at the weight of the masthead's thick rule.
+   · Label — do something. A small-caps word in a hairline box; turns
+     green on hover, debosses when pressed. Never filled.
+   -------------------------------------------------------------------------- */
+
+.thumb-index {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.4em;
+  margin-block: var(--line);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.9rem;
+}
+
+/* Visually hidden radios that remain keyboard-reachable */
+.thumb-index input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.thumb-index label,
+.thumb-index button {
+  padding: 0 0.6em;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.thumb-index > :is(label, button):first-of-type { border-left: 0; }
+
+.thumb-index label:hover,
+.thumb-index button:hover {
+  text-decoration-color: var(--rule);
+}
+
+.thumb-index input:checked + label,
+.thumb-index button[aria-pressed="true"] {
+  color: var(--green);
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 1.5px;
+}
+
+@media (max-width: 39.99em) {
+  .thumb-index { column-gap: 1.1em; }
+  .thumb-index label,
+  .thumb-index button {
+    padding: 0;
+    border-left: 0;
+  }
+}
+
+.thumb-index input:focus-visible + label {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.25em 0.9em 0.3em;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn:active {
+  box-shadow: inset 0 1px 0 var(--rule-faint), 0 1px 0 var(--deboss-light);
+}
+
+
+/* --------------------------------------------------------------------------
+   12. About page
+   -------------------------------------------------------------------------- */
+
+/* Portrait and the framed statement of the present work */
+.about .avatar { max-width: 13rem; margin-top: 0; }
+.about .sketch { margin-top: 0; }
+.about-frame { margin-block: var(--line); }
+/* The preface in editions, stacked in one cell; the current one shows */
+.editions { display: grid; }
+.edition {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+.edition.is-current { visibility: visible; opacity: 1; }
+.edition .intro + .intro { margin-top: calc(var(--line) * 0.5); }
+.edition--verse { align-self: center; }
+@media (prefers-reduced-motion: reduce) { .edition { transition: none; } }
+
+/* The edition line: small and quiet, like a colophon */
+.edition-note {
+  margin-top: calc(var(--line) * 0.5);
+  text-align: center;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-meta);
+}
+
+/* Index tabs cut into the frame's right edge, one per edition, stepping down
+   as in a thumb-indexed book: hairline cut, the open one in green */
+.about-frame { position: relative; }
+.edition-tabs {
+  position: absolute;
+  left: 100%;
+  top: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.edition-tab {
+  width: 1.35rem;
+  padding: 0.3em 0 0.25em;
+  border: 1px solid var(--rule);
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+  background: none;
+  font: inherit;
+  font-size: 0.68rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--ink-meta);
+  cursor: pointer;
+}
+.edition-tab:hover { color: var(--ink); border-color: var(--ink-meta); }
+.edition-tab[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
+.edition-tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* on a narrow page the frame steps in to leave the tabs room */
+@media (max-width: 39.99em) {
+  .about-frame:has(.edition-tabs:not([hidden])) { margin-right: 1.35rem; }
+}
+
+.about-actions {
+  margin-top: calc(var(--line) * 0.75);
+  text-align: center;
+}
+
+/* Catalogue of works: a Priestley chart of the works, then the entries */
+.works .section-label { text-align: center; }
+
+.about .works-figure {
+  max-width: var(--measure-wide);
+  margin-block: calc(var(--line) * 0.5) var(--line);
+}
+.works-figure figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-meta);
+}
+.works-figure figcaption::before {
+  content: "Fig. 1. ";
+  font-style: normal;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.06em;
+}
+
+.works-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.works-chart text {
+  font-family: var(--serif);
+  font-variant-numeric: oldstyle-nums;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.wc-guide { stroke: var(--rule-faint); stroke-width: 1; }
+.wc-axis  { stroke: var(--rule); stroke-width: 1; }
+.wc-lane {
+  font-size: 15px;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.1em;
+  fill: var(--ink-meta);
+}
+.wc-life  { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.wc-loose { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1.5 3; }
+.wc-place { font-size: 13.5px; font-style: italic; fill: var(--ink-soft); }
+.wc-year  { font-size: 14px; text-anchor: middle; fill: var(--ink-meta); }
+.wc-drift { fill: none; stroke: var(--green); stroke-width: 1.2; }
+.wc-now   { stroke: var(--green); stroke-width: 1; stroke-dasharray: 1 3; }
+.wc-nowlabel { font-size: 13px; font-style: italic; text-anchor: middle; fill: var(--green); }
+.wc-work circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; }
+.wc-no    { font-size: 12.5px; text-anchor: middle; fill: var(--ink); }
+.wc-work:hover circle,
+.wc-work.is-lit circle { fill: var(--green); stroke: var(--green); }
+.wc-work.is-lit .wc-no { fill: var(--green); }
+.wc-bead { fill: var(--ink); stroke: var(--paper); stroke-width: 1; }
+.wc-hit  { fill: transparent; }
+.wc-study:hover .wc-bead,
+.wc-study.is-lit .wc-bead { fill: var(--green); r: 3.8; }
+
+/* Studies: the works' smaller siblings, set closer, unnumbered */
+.studies { margin-top: calc(var(--line) * 1.5); }
+.study { padding-block: calc(var(--line) * 0.3); }
+.study .entry-title { font-size: 1rem; }
+.study.is-lit .entry-title,
+.study:target .entry-title { color: var(--green); }
+.study-meta,
+.study-note {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.study-kind {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--ink-meta);
+}
+.study { scroll-margin-top: var(--line); }
+
+/* Material filter: other lanes fall back to the hairline colour */
+.works-filter { margin-bottom: calc(var(--line) * 0.5); }
+body:has(#mat-matter:checked) .work-group:not([data-material="matter"]),
+body:has(#mat-light:checked)  .work-group:not([data-material="light"]),
+body:has(#mat-data:checked)   .work-group:not([data-material="data"]),
+body:has(#mat-words:checked)  .work-group:not([data-material="words"]),
+body:has(#mat-matter:checked) .study:not([data-material="matter"]),
+body:has(#mat-light:checked)  .study:not([data-material="light"]),
+body:has(#mat-data:checked)   .study:not([data-material="data"]),
+body:has(#mat-words:checked)  .study:not([data-material="words"]) { display: none; }
+body:has(#mat-matter:checked) .works-chart [data-material]:not([data-material="matter"]),
+body:has(#mat-light:checked)  .works-chart [data-material]:not([data-material="light"]),
+body:has(#mat-data:checked)   .works-chart [data-material]:not([data-material="data"]),
+body:has(#mat-words:checked)  .works-chart [data-material]:not([data-material="words"]) {
+  --ink: var(--rule);
+  --ink-soft: var(--rule);
+  --ink-meta: var(--rule);
+}
+
+.work-part {
+  margin: var(--line) 0 0;
+  font-size: 1rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.14em;
+  color: var(--green);
+}
+.work-gloss {
+  display: block;
+  font-size: 0.85rem;
+  font-style: italic;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  color: var(--ink-meta);
+}
+
+.work { scroll-margin-top: var(--line); }
+.work-no {
+  margin-right: 0.2em;
+  font-size: 0.85rem;
+  font-variant-caps: small-caps;
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--green);
+}
+.work.is-lit .entry-title,
+.work:target .entry-title { color: var(--green); }
+.work-where {
+  font-size: 0.85rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--ink-meta);
+}
+.work-refs,
+.work-key {
+  margin-top: 0.2em;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.work-refs abbr,
+.work-key abbr {
+  font-style: italic;
+  text-decoration: none;
+  color: var(--ink-meta);
+}
+.work-key {
+  margin-top: var(--line);
+  text-align: center;
+}
+
+
+/* --------------------------------------------------------------------------
+   13. Portraits: the moving pen avatar (avatar/avatar.js) and the pencil
+       caricature (sketch/sketch.js)
+   Its ink is this element's `color`, so it follows the tokens.
+   -------------------------------------------------------------------------- */
+
+.avatar {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 1;
+  margin: var(--line) auto;
+  color: var(--ink);
+}
+
+
+/* The pencil caricature (sketch/sketch.js): three canvases, the guide lines
+   under the drawing, and the pencil on top, reaching past the figure. */
+.sketch {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 7 / 8;
+  margin: var(--line) auto;
+  color: var(--ink);
+}
+.sketch.is-drawing { cursor: pointer; }      /* a click finishes the drawing */
+.sketch canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sketch .sketch-pencil {
+  z-index: 1;
+  pointer-events: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   14. Print
+   The real version of the screen design: no paper texture, no deboss.
+   -------------------------------------------------------------------------- */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 27mm 36mm 18mm;
+  }
+  @page :left  { margin: 18mm 18mm 36mm 27mm; }
+  @page :right { margin: 18mm 27mm 36mm 18mm; }
+
+  html { font-size: 11.5pt; }
+
+  body {
+    padding: 0;
+    background: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .site-nav,
+  .sketch-pencil,
+  .edition-tabs,
+  .thumb-index,
+  .back-link { display: none; }
+
+  .rule, hr.hairline, .post-head::after,
+  .entry + .entry, .site-foot {
+    box-shadow: none;
+  }
+
+  /* Show where external links lead */
+  .prose a[href^="http"]:not([href*="ohrn.ink"]):not([href*="anderzzz.github.io"])::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--ink-soft);
+    word-break: break-all;
+  }
+
+  h1, h2, h3, .frame, .entry, .plate-entry, figure, img, blockquote, pre, table {
+    break-inside: avoid;
+  }
+  h2, h3 { break-after: avoid; }
+}
